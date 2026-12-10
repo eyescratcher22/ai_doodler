@@ -61,7 +61,8 @@ function enableDoodle() {
     if (existingCanvas) {
       doodleCanvas = existingCanvas;
       ctx = doodleCanvas.getContext('2d');
-      doodleCanvas.style.pointerEvents = 'auto';
+      doodleCanvas.classList.remove('tw:pointer-events-none');
+      doodleCanvas.classList.add('tw:pointer-events-auto');
     } else {
       const maxWidth = Math.min(document.documentElement.scrollWidth, 4000);
       const maxHeight = Math.min(document.documentElement.scrollHeight, 4000);
@@ -70,18 +71,9 @@ function enableDoodle() {
       doodleCanvas.id = 'doodle-canvas-overlay';
       doodleCanvas.width = maxWidth;
       doodleCanvas.height = maxHeight;
-      doodleCanvas.style.cssText = `
-        position: absolute;
-        top: 0;
-        left: 0;
-        z-index: 999998;
-        cursor: crosshair;
-        background: transparent;
-        pointer-events: auto;
-      `;
+      doodleCanvas.className = 'tw:absolute tw:left-0 tw:top-0 tw:z-[2147483000] tw:cursor-crosshair tw:bg-transparent tw:pointer-events-auto';
 
       if (document.body) {
-        document.body.style.position = 'relative';
         document.body.appendChild(doodleCanvas);
       }
 
@@ -117,7 +109,8 @@ function disableDoodle() {
 
     if (doodleCanvas) {
       saveDoodlesToStorage();
-      doodleCanvas.style.pointerEvents = 'none';
+      doodleCanvas.classList.remove('tw:pointer-events-auto');
+      doodleCanvas.classList.add('tw:pointer-events-none');
     }
 
     const ui = document.getElementById('doodle-ui');
@@ -456,71 +449,40 @@ function createTextBox(x, y) {
   const container = document.getElementById('doodle-textbox-container') || (() => {
     const div = document.createElement('div');
     div.id = 'doodle-textbox-container';
+    div.className = 'tw:font-sans';
     document.body.appendChild(div);
     return div;
   })();
 
   const textBox = document.createElement('div');
-  textBox.style.cssText = `
-    position: fixed;
-    left: ${x}px;
-    top: ${y}px;
-    background: white;
-    border: 2px solid ${brushColor};
-    border-radius: 8px;
-    padding: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    z-index: 10000000;
-    min-width: 200px;
-  `;
+  textBox.className = 'tw:fixed tw:z-[2147483001] tw:min-w-52 tw:rounded-lg tw:border-2 tw:bg-white tw:p-3 tw:shadow-xl';
+  textBox.style.left = `${x}px`;
+  textBox.style.top = `${y}px`;
+  textBox.style.borderColor = brushColor;
 
   const input = document.createElement('textarea');
   input.placeholder = 'Enter text...';
-  input.style.cssText = `
-    width: 100%;
-    min-height: 80px;
-    border: none;
-    outline: none;
-    resize: both;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    color: #333;
-  `;
+  input.className = 'tw:min-h-20 tw:w-full tw:resize tw:border-0 tw:bg-white tw:text-sm tw:text-stone-800 tw:outline-none';
 
   const buttonContainer = document.createElement('div');
-  buttonContainer.style.cssText = 'display: flex; gap: 8px; margin-top: 10px;';
+  buttonContainer.className = 'tw:mt-2 tw:flex tw:gap-2';
 
   const addBtn = document.createElement('button');
   addBtn.textContent = '✓ Add';
-  addBtn.style.cssText = `
-    flex: 1;
-    padding: 8px;
-    background: ${brushColor};
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 600;
-  `;
+  addBtn.type = 'button';
+  addBtn.className = 'tw:flex-1 tw:rounded-md tw:px-3 tw:py-2 tw:text-xs tw:font-semibold tw:text-white';
+  addBtn.style.backgroundColor = brushColor;
 
   const cancelBtn = document.createElement('button');
   cancelBtn.textContent = '✕ Cancel';
-  cancelBtn.style.cssText = `
-    flex: 1;
-    padding: 8px;
-    background: #ddd;
-    color: #333;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 600;
-  `;
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'tw:flex-1 tw:rounded-md tw:bg-stone-200 tw:px-3 tw:py-2 tw:text-xs tw:font-semibold tw:text-stone-800';
 
   const fontSizeControl = document.createElement('div');
-  fontSizeControl.style.cssText = 'margin-top: 10px; display: flex; align-items: center; gap: 8px;';
+  fontSizeControl.className = 'tw:mt-2 tw:flex tw:items-center tw:gap-2';
   fontSizeControl.innerHTML = `
-    <label style="font-size: 12px; color: #666;">Font Size:</label>
-    <input type="range" min="8" max="48" value="16" style="width: 100%; cursor: pointer;">
+    <label class="tw:mr-2 tw:text-xs tw:text-stone-600">Font Size:</label>
+    <input class="tw:w-28 tw:accent-emerald-800" type="range" min="8" max="48" value="16">
   `;
 
   const fontSizeInput = fontSizeControl.querySelector('input');
@@ -585,24 +547,12 @@ function addImage() {
 
 function downloadWebsiteWithDoodles() {
   const statusDiv = document.createElement('div');
-  statusDiv.style.cssText = `
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-    z-index: 99999999;
-    text-align: center;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  `;
+  statusDiv.className = 'tw:fixed tw:left-1/2 tw:top-1/2 tw:z-[2147483002] tw:-translate-x-1/2 tw:-translate-y-1/2 tw:rounded-xl tw:bg-white tw:p-7 tw:text-center tw:font-sans tw:shadow-2xl';
   statusDiv.innerHTML = `
-    <div style="font-size: 16px; font-weight: 600; color: #667eea; margin-bottom: 10px;">
+    <div class="tw:mb-2 tw:text-base tw:font-semibold tw:text-emerald-900">
       Capturing Website...
     </div>
-    <div style="font-size: 12px; color: #666;">
+    <div class="tw:text-xs tw:text-stone-600">
       This may take a moment. Please don't interact with the page.
     </div>
   `;
@@ -664,11 +614,8 @@ function downloadWebsiteWithDoodles() {
       }, 500);
     } catch (error) {
       console.error('Error in downloadWebsiteWithDoodles:', error);
-      statusDiv.innerHTML = `
-        <div style="font-size: 16px; font-weight: 600; color: #f5576c;">
-          Error: ${error.message}
-        </div>
-      `;
+      statusDiv.textContent = `Error: ${error.message}`;
+      statusDiv.className = 'tw:fixed tw:left-1/2 tw:top-1/2 tw:z-[2147483002] tw:-translate-x-1/2 tw:-translate-y-1/2 tw:rounded-xl tw:bg-white tw:p-7 tw:text-center tw:font-semibold tw:text-red-700 tw:shadow-2xl';
       setTimeout(() => statusDiv.remove(), 4000);
     }
   }, 100);
@@ -741,38 +688,22 @@ function exportDoodlesAsJson() {
 
 function createSketchExplanationPanel() {
   const panel = document.createElement('section');
+  panel.className = 'tw:fixed tw:left-1/2 tw:top-5 tw:z-[2147483001] tw:max-h-[70vh] tw:w-[min(360px,calc(100vw-32px))] tw:-translate-x-1/2 tw:overflow-auto tw:rounded-2xl tw:border tw:border-stone-200 tw:bg-[#fffefa] tw:p-5 tw:font-sans tw:text-sm tw:leading-relaxed tw:text-stone-800 tw:shadow-2xl';
   panel.setAttribute('aria-live', 'polite');
-  panel.style.cssText = `
-    position: fixed;
-    left: 50%;
-    top: 20px;
-    transform: translateX(-50%);
-    z-index: 2147483001;
-    width: min(360px, calc(100vw - 32px));
-    max-height: 70vh;
-    overflow: auto;
-    padding: 18px;
-    border: 1px solid #e5dfd3;
-    border-radius: 14px;
-    background: #fffdf8;
-    color: #302f29;
-    box-shadow: 0 14px 42px rgba(36, 34, 28, .2);
-    font: 14px/1.55 'Segoe UI', Arial, sans-serif;
-  `;
 
   const heading = document.createElement('div');
   heading.textContent = 'Gemini sketch notes';
-  heading.style.cssText = 'font-size: 14px; font-weight: 650; margin: 0 28px 10px 0;';
+  heading.className = 'tw:mb-2 tw:mr-7 tw:text-sm tw:font-semibold';
 
   const closeButton = document.createElement('button');
   closeButton.type = 'button';
   closeButton.textContent = '×';
   closeButton.setAttribute('aria-label', 'Close sketch explanation');
-  closeButton.style.cssText = 'position:absolute; top:10px; right:12px; border:0; background:transparent; color:#777; font-size:22px; cursor:pointer;';
+  closeButton.className = 'tw:absolute tw:right-3 tw:top-2 tw:cursor-pointer tw:bg-transparent tw:text-2xl tw:text-stone-500 tw:hover:text-stone-900';
   closeButton.addEventListener('click', () => panel.remove());
 
   const body = document.createElement('div');
-  body.style.cssText = 'color:#625f55; white-space:pre-wrap; overflow-wrap:anywhere;';
+  body.className = 'tw:whitespace-pre-wrap tw:break-words tw:text-stone-600';
   body.textContent = 'Looking at your sketch…';
 
   panel.append(heading, closeButton, body);
@@ -821,307 +752,108 @@ function explainSketchWithGemini() {
 function createDoodleUI() {
   const ui = document.createElement('div');
   ui.id = 'doodle-ui';
-  ui.style.cssText = `
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 9999999;
-    background: rgba(255, 255, 255, 0.97);
-    padding: 16px;
-    border-radius: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-    backdrop-filter: blur(10px);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    max-height: 90vh;
-    overflow-y: auto;
-    width: 260px;
-  `;
-
+  ui.className = 'tw:fixed tw:right-4 tw:top-4 tw:z-[2147483000] tw:max-h-[90vh] tw:w-[280px] tw:overflow-y-auto tw:rounded-2xl tw:border tw:border-stone-200 tw:bg-[#fffefa] tw:p-3 tw:font-sans tw:text-stone-800 tw:shadow-2xl';
   ui.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 12px;">
-      <div style="text-align: center; font-weight: 500; color: #5f6368; font-size: 14px; letter-spacing: 0.25px;">
-         Doodle Studio
-      </div>
-
-      <div style="height: 1px; background: #dadce0;"></div>
-
-      <!-- Drawing Tools -->
-      <div style="background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #dadce0;">
-        <div style="font-size: 11px; font-weight: 500; color: #5f6368; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.8px;">Drawing Tools</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-          <button class="tool-btn" data-tool="pen" title="Draw freehand" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">✏️ Pen</button>
-          <button class="tool-btn" data-tool="highlighter" title="Highlight text" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">🖍️ Highlight</button>
-          <button class="tool-btn" data-tool="line" title="Draw straight line" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">📏 Line</button>
-          <button class="tool-btn" data-tool="arrow" title="Draw arrow" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">➜ Arrow</button>
-          <button class="tool-btn" data-tool="rectangle" title="Draw rectangle" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">▭ Box</button>
-          <button class="tool-btn" data-tool="circle" title="Draw circle" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">● Circle</button>
-          <button class="tool-btn" data-tool="text" title="Add text" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">📝 Text</button>
-          <button class="tool-btn" data-tool="eraser" title="Erase" style="padding: 8px; background: white; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #5f6368; transition: all 0.2s;">🧹 Eraser</button>
+    <div class="tw:flex tw:flex-col tw:gap-3">
+      <header class="tw:border-b tw:border-stone-200 tw:pb-3 tw:text-center tw:text-sm tw:font-semibold">Doodle Studio</header>
+      <section class="tw:rounded-xl tw:border tw:border-stone-200 tw:bg-stone-50 tw:p-3">
+        <h2 class="tw:mb-2 tw:text-[10px] tw:font-bold tw:uppercase tw:tracking-widest tw:text-stone-500">Drawing tools</h2>
+        <div class="tw:grid tw:grid-cols-2 tw:gap-1.5">
+          <button class="tool-btn" data-tool="pen" type="button" aria-label="Pen"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16.5 9.8-9.8a2.5 2.5 0 0 1 3.5 3.5L7.5 20H4v-3.5Z"/><path d="m13 7.5 3.5 3.5"/></svg><span>Pen</span></button>
+          <button class="tool-btn" data-tool="highlighter" type="button" aria-label="Highlighter"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 10-10 4 4L8 20H4v-4Z"/><path d="m12 8 4 4M4 20h13"/></svg><span>Highlight</span></button>
+          <button class="tool-btn" data-tool="line" type="button" aria-label="Line"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19 19 5"/></svg><span>Line</span></button>
+          <button class="tool-btn" data-tool="arrow" type="button" aria-label="Arrow"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M9 5h10v10"/></svg><span>Arrow</span></button>
+          <button class="tool-btn" data-tool="rectangle" type="button" aria-label="Rectangle"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="1.5"/></svg><span>Box</span></button>
+          <button class="tool-btn" data-tool="circle" type="button" aria-label="Circle"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7.5"/></svg><span>Circle</span></button>
+          <button class="tool-btn" data-tool="text" type="button" aria-label="Text"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span>Text</span></button>
+          <button class="tool-btn" data-tool="eraser" type="button" aria-label="Eraser"><svg class="tw:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 16 9-9a2 2 0 0 1 3 3l-8 10H8l-4-4 5-5"/><path d="m8 20 8-8"/></svg><span>Eraser</span></button>
         </div>
-      </div>
-
-      <!-- Colors & Style -->
-      <div style="background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #dadce0;">
-        <div style="font-size: 11px; font-weight: 500; color: #5f6368; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.8px;">Colors & Style</div>
-        
-        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-          <div style="flex: 1;">
-            <label style="font-size: 10px; font-weight: 500; color: #5f6368; display: block; margin-bottom: 4px;">Stroke</label>
-            <input type="color" id="doodle-color" value="#4285F4" style="width: 100%; height: 36px; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer;">
-          </div>
-          <div style="flex: 1;">
-            <label style="font-size: 10px; font-weight: 500; color: #5f6368; display: block; margin-bottom: 4px;">Fill</label>
-            <input type="color" id="doodle-fill" value="#4285F4" style="width: 100%; height: 36px; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer;">
-          </div>
+      </section>
+      <section class="tw:rounded-xl tw:border tw:border-stone-200 tw:bg-stone-50 tw:p-3">
+        <h2 class="tw:mb-2 tw:text-[10px] tw:font-bold tw:uppercase tw:tracking-widest tw:text-stone-500">Color and style</h2>
+        <div class="tw:mb-2 tw:flex tw:gap-2">
+          <label class="tw:flex-1 tw:text-[10px] tw:text-stone-600">Stroke<input class="tw:mt-1 tw:h-9 tw:w-full tw:cursor-pointer tw:rounded-md tw:border tw:border-stone-200 tw:bg-white tw:p-1" type="color" id="doodle-color" value="#4285F4"></label>
+          <label class="tw:flex-1 tw:text-[10px] tw:text-stone-600">Fill<input class="tw:mt-1 tw:h-9 tw:w-full tw:cursor-pointer tw:rounded-md tw:border tw:border-stone-200 tw:bg-white tw:p-1" type="color" id="doodle-fill" value="#4285F4"></label>
         </div>
-
-        <label style="font-size: 10px; color: #5f6368; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-          <input type="checkbox" id="doodle-fill-toggle"> Use fill
-        </label>
-
-        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
-          <label style="font-size: 10px; font-weight: 500; color: #5f6368;">Style:</label>
-          <select id="doodle-brush-style" style="padding: 6px; border: 1px solid #dadce0; border-radius: 4px; background: white; color: #5f6368; cursor: pointer; font-size: 12px;">
-            <option value="solid">━ Solid</option>
-            <option value="dotted">⠿ Dotted</option>
-            <option value="dashed">╌ Dashed</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Size Controls -->
-      <div style="background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #dadce0;">
-        <div style="font-size: 11px; font-weight: 500; color: #5f6368; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.8px;">Size & Opacity</div>
-        
-        <div style="margin-bottom: 8px;">
-          <label style="font-size: 10px; font-weight: 500; color: #5f6368; display: block; margin-bottom: 4px;">Brush Size: <span id="doodle-size-value">3</span>px</label>
-          <input type="range" id="doodle-size" min="1" max="50" value="3" style="width: 100%; height: 6px; border-radius: 3px; background: #dadce0; outline: none; -webkit-appearance: none; appearance: none; cursor: pointer;">
-        </div>
-
-        <div>
-          <label style="font-size: 10px; font-weight: 500; color: #5f6368; display: block; margin-bottom: 4px;">Highlight Opacity: <span id="doodle-opacity-value">30</span>%</label>
-          <input type="range" id="doodle-opacity" min="10" max="100" value="30" step="10" style="width: 100%; height: 6px; border-radius: 3px; background: #dadce0; outline: none; -webkit-appearance: none; appearance: none; cursor: pointer;">
-        </div>
-      </div>
-
-      <div style="height: 1px; background: #dadce0; margin: 8px 0;"></div>
-
-      <!-- Action Buttons -->
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button id="doodle-add-image" style="
-          padding: 10px;
-          background: white;
-          color: #5f6368;
-          border: 1px solid #dadce0;
-          border-radius: 4px;
-          font-weight: 500;
-          cursor: pointer;
-          font-size: 13px;
-          transition: all 0.2s ease;
-          box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
-        ">
-           Add Image
-        </button>
-
-        <div style="display: flex; gap: 8px;">
-          <button id="doodle-undo" style="
-            flex: 1;
-            padding: 10px;
-            background: white;
-            color: #5f6368;
-            border: 1px solid #dadce0;
-            border-radius: 4px;
-            font-weight: 500;
-            cursor: pointer;
-            font-size: 12px;
-            transition: all 0.2s ease;
-            box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
-          ">
-            ↶ Undo
-          </button>
-
-          <button id="doodle-clear" style="
-            flex: 1;
-            padding: 10px;
-            background: #EA4335;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-weight: 500;
-            cursor: pointer;
-            font-size: 12px;
-            transition: all 0.2s ease;
-            box-shadow: 0 1px 2px 0 rgba(234, 67, 53, 0.3), 0 1px 3px 1px rgba(234, 67, 53, 0.15);
-          ">
-             Clear
-          </button>
-        </div>
-
-        <button id="doodle-download" style="
-          padding: 10px;
-          background: #4285F4;
-          color: white;
-          border: none;
-          border-radius: 4px;
-          font-weight: 500;
-          cursor: pointer;
-          font-size: 13px;
-          transition: all 0.2s ease;
-          box-shadow: 0 1px 2px 0 rgba(66, 133, 244, 0.3), 0 1px 3px 1px rgba(66, 133, 244, 0.15);
-        ">
-            Download Doodles
-        </button>
-
-        <button id="doodle-export-json" style="
-          padding: 10px;
-          background: white;
-          color: #4285F4;
-          border: 1px solid #4285F4;
-          border-radius: 4px;
-          font-weight: 500;
-          cursor: pointer;
-          font-size: 13px;
-          transition: all 0.2s ease;
-        ">
-          Export JSON
-        </button>
-
-        <button id="doodle-explain-sketch" style="
-          padding: 10px;
-          background: #354c3b;
-          color: white;
-          border: 1px solid #354c3b;
-          border-radius: 4px;
-          font-weight: 500;
-          cursor: pointer;
-          font-size: 13px;
-          transition: all 0.2s ease;
-        ">
-          ✦ Explain Sketch with Gemini
-        </button>
-
-        <button id="doodle-download-website" style="
-          padding: 10px;
-          background: #4285F4;
-          color: white;
-          border: none;
-          border-radius: 4px;
-          font-weight: 500;
-          cursor: pointer;
-          font-size: 13px;
-          transition: all 0.2s ease;
-          box-shadow: 0 1px 2px 0 rgba(66, 133, 244, 0.3), 0 1px 3px 1px rgba(66, 133, 244, 0.15);
-        ">
-           Screenshot
-        </button>
-
-        <button id="doodle-close" style="
-          padding: 10px;
-          background: white;
-          color: #5f6368;
-          border: 1px solid #dadce0;
-          border-radius: 4px;
-          font-weight: 500;
-          cursor: pointer;
-          font-size: 13px;
-          letter-spacing: 0.25px;
-          transition: all 0.2s ease;
-          box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
-        ">
-          Close (ESC)
-        </button>
-      </div>
-
-      <div style="font-size: 10px; color: #80868b; margin-top: 8px; text-align: center; line-height: 1.4;">
-        💡 Tip: Ctrl+Z to undo, ESC to close
-      </div>
+        <label class="tw:flex tw:items-center tw:gap-2 tw:text-[11px] tw:text-stone-600"><input class="tw:accent-emerald-800" type="checkbox" id="doodle-fill-toggle"> Use fill</label>
+        <label class="tw:mt-2 tw:block tw:text-[10px] tw:text-stone-600" for="doodle-brush-style">Line style</label>
+        <select class="tw:mt-1 tw:w-full tw:rounded-md tw:border tw:border-stone-300 tw:bg-white tw:px-2 tw:py-1.5 tw:text-xs" id="doodle-brush-style"><option value="solid">Solid</option><option value="dotted">Dotted</option><option value="dashed">Dashed</option></select>
+      </section>
+      <section class="tw:rounded-xl tw:border tw:border-stone-200 tw:bg-stone-50 tw:p-3">
+        <h2 class="tw:mb-2 tw:text-[10px] tw:font-bold tw:uppercase tw:tracking-widest tw:text-stone-500">Size and opacity</h2>
+        <label class="tw:block tw:text-[10px] tw:text-stone-600" for="doodle-size">Brush size: <span id="doodle-size-value">3</span>px</label>
+        <input class="tw:my-1 tw:w-full tw:accent-emerald-800" type="range" id="doodle-size" min="1" max="50" value="3">
+        <label class="tw:block tw:text-[10px] tw:text-stone-600" for="doodle-opacity">Highlighter: <span id="doodle-opacity-value">30</span>%</label>
+        <input class="tw:mt-1 tw:w-full tw:accent-emerald-800" type="range" id="doodle-opacity" min="10" max="100" value="30" step="10">
+      </section>
+      <section class="tw:flex tw:flex-col tw:gap-1.5">
+        <button class="panel-button" id="doodle-add-image" type="button">Add image</button>
+        <div class="tw:flex tw:gap-1.5"><button class="panel-button tw:flex-1" id="doodle-undo" type="button">Undo</button><button class="panel-button tw:flex-1 tw:border-red-200 tw:bg-red-50 tw:text-red-800 tw:hover:bg-red-100" id="doodle-clear" type="button">Clear</button></div>
+        <button class="panel-button tw:border-emerald-900 tw:bg-emerald-900 tw:text-white tw:hover:bg-emerald-950" id="doodle-download" type="button">Download PNG</button>
+        <button class="panel-button" id="doodle-export-json" type="button">Export JSON</button>
+        <button class="panel-button tw:border-emerald-900 tw:bg-emerald-900 tw:text-white tw:hover:bg-emerald-950" id="doodle-explain-sketch" type="button">Explain sketch with Gemini</button>
+        <button class="panel-button tw:border-emerald-900 tw:bg-emerald-900 tw:text-white tw:hover:bg-emerald-950" id="doodle-download-website" type="button">Page screenshot</button>
+        <button class="panel-button" id="doodle-close" type="button">Close - Esc</button>
+      </section>
+      <p class="tw:m-0 tw:text-center tw:text-[10px] tw:text-stone-500">Ctrl + Z to undo - Esc to close</p>
     </div>
   `;
 
+  const toolButtonClass = 'tw:flex tw:min-h-9 tw:items-center tw:gap-2 tw:rounded-lg tw:border tw:border-stone-200 tw:bg-white tw:px-2 tw:text-left tw:text-[11px] tw:font-medium tw:text-stone-700 tw:transition tw:hover:border-emerald-300 tw:hover:bg-emerald-50 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-amber-700';
+  const panelButtonClass = 'tw:flex tw:min-h-9 tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:border tw:border-stone-300 tw:bg-white tw:px-2 tw:py-2 tw:text-xs tw:font-semibold tw:text-stone-700 tw:transition tw:hover:bg-stone-100 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-amber-700';
+  const selectedToolClasses = ['tw:border-emerald-700', 'tw:bg-emerald-50', 'tw:text-emerald-950'];
+
+  ui.querySelectorAll('.tool-btn').forEach((button) => {
+    button.className = toolButtonClass;
+    if (button.dataset.tool === currentTool) button.classList.add(...selectedToolClasses);
+  });
+  ui.querySelectorAll('.panel-button').forEach((button) => {
+    button.className = panelButtonClass + ' ' + button.className.replace('panel-button', '').trim();
+  });
   document.body.appendChild(ui);
 
-  // Tool button event listeners
-  document.querySelectorAll('.tool-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      document.querySelectorAll('.tool-btn').forEach(b => {
-        b.style.borderColor = '#ddd';
-        b.style.color = '#333';
-      });
-      e.target.style.borderColor = '#667eea';
-      e.target.style.color = '#667eea';
-      currentTool = e.target.dataset.tool;
-    });
-
-    if (btn.dataset.tool === 'pen') {
-      btn.style.borderColor = '#667eea';
-      btn.style.color = '#667eea';
-    }
-  });
-
-  // Color and style controls
-  document.getElementById('doodle-color').addEventListener('change', (e) => {
-    brushColor = e.target.value;
-  });
-
-  document.getElementById('doodle-fill').addEventListener('change', (e) => {
-    fillColor = e.target.value;
-  });
-
-  document.getElementById('doodle-fill-toggle').addEventListener('change', (e) => {
-    fillColor = e.target.checked ? document.getElementById('doodle-fill').value : null;
-  });
-
-  document.getElementById('doodle-brush-style').addEventListener('change', (e) => {
-    brushStyle = e.target.value;
-  });
-
-  document.getElementById('doodle-size').addEventListener('input', (e) => {
-    brushSize = e.target.value;
-    document.getElementById('doodle-size-value').textContent = e.target.value;
-  });
-
-  document.getElementById('doodle-opacity').addEventListener('input', (e) => {
-    highlighterOpacity = e.target.value / 100;
-    document.getElementById('doodle-opacity-value').textContent = e.target.value;
-  });
-
-  // Action buttons
-  document.getElementById('doodle-add-image').addEventListener('click', addImage);
-  document.getElementById('doodle-undo').addEventListener('click', undo);
-
-  document.getElementById('doodle-clear').addEventListener('click', () => {
-    if (ctx && doodleCanvas) {
-      ctx.clearRect(0, 0, doodleCanvas.width, doodleCanvas.height);
-      history.length = 0;
-      saveState();
-      saveDoodlesToStorage();
-    }
-  });
-
-  document.getElementById('doodle-download').addEventListener('click', () => {
-    if (doodleCanvas) {
-      const link = document.createElement('a');
-      link.href = doodleCanvas.toDataURL('image/png');
-      link.download = `webpage-doodles-${Date.now()}.png`;
-      link.click();
-    }
-  });
-
-  document.getElementById('doodle-export-json').addEventListener('click', exportDoodlesAsJson);
-  document.getElementById('doodle-explain-sketch').addEventListener('click', explainSketchWithGemini);
-  document.getElementById('doodle-download-website').addEventListener('click', downloadWebsiteWithDoodles);
-  document.getElementById('doodle-close').addEventListener('click', disableDoodle);
-
-  // Button hover effects
-  const buttons = ui.querySelectorAll('button');
-  buttons.forEach(btn => {
-    btn.addEventListener('mouseenter', function() {
-      this.style.transform = 'translateY(-2px)';
-      this.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.15)';
-    });
-    btn.addEventListener('mouseleave', function() {
-      this.style.transform = 'translateY(0)';
-      this.style.boxShadow = '';
+  ui.querySelectorAll('.tool-btn').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      ui.querySelectorAll('.tool-btn').forEach((toolButton) => toolButton.classList.remove(...selectedToolClasses));
+      const selectedButton = event.currentTarget;
+      selectedButton.classList.add(...selectedToolClasses);
+      currentTool = selectedButton.dataset.tool;
     });
   });
+
+  ui.querySelector('#doodle-color').addEventListener('change', (event) => { brushColor = event.target.value; });
+  ui.querySelector('#doodle-fill').addEventListener('change', (event) => { fillColor = event.target.value; });
+  ui.querySelector('#doodle-fill-toggle').addEventListener('change', (event) => {
+    fillColor = event.target.checked ? ui.querySelector('#doodle-fill').value : null;
+  });
+  ui.querySelector('#doodle-brush-style').addEventListener('change', (event) => { brushStyle = event.target.value; });
+  ui.querySelector('#doodle-size').addEventListener('input', (event) => {
+    brushSize = event.target.value;
+    ui.querySelector('#doodle-size-value').textContent = event.target.value;
+  });
+  ui.querySelector('#doodle-opacity').addEventListener('input', (event) => {
+    highlighterOpacity = event.target.value / 100;
+    ui.querySelector('#doodle-opacity-value').textContent = event.target.value;
+  });
+
+  ui.querySelector('#doodle-add-image').addEventListener('click', addImage);
+  ui.querySelector('#doodle-undo').addEventListener('click', undo);
+  ui.querySelector('#doodle-clear').addEventListener('click', () => {
+    if (!ctx || !doodleCanvas) return;
+    ctx.clearRect(0, 0, doodleCanvas.width, doodleCanvas.height);
+    history.length = 0;
+    saveState();
+    saveDoodlesToStorage();
+  });
+  ui.querySelector('#doodle-download').addEventListener('click', () => {
+    if (!doodleCanvas) return;
+    const link = document.createElement('a');
+    link.href = doodleCanvas.toDataURL('image/png');
+    link.download = 'webpage-doodles-' + Date.now() + '.png';
+    link.click();
+  });
+  ui.querySelector('#doodle-export-json').addEventListener('click', exportDoodlesAsJson);
+  ui.querySelector('#doodle-explain-sketch').addEventListener('click', explainSketchWithGemini);
+  ui.querySelector('#doodle-download-website').addEventListener('click', downloadWebsiteWithDoodles);
+  ui.querySelector('#doodle-close').addEventListener('click', disableDoodle);
 }

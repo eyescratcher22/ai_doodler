@@ -30,10 +30,12 @@ The project currently focuses on its drawing and annotation experience, with pla
 |---|---|
 | JavaScript | Core application logic |
 | HTML5 | Extension interface |
-| CSS3 | Styling and drawing interface |
+| Tailwind CSS | Extension interface styling |
 | HTML Canvas API | Rendering drawings and annotations |
 | Chrome Extension APIs | Browser integration |
 | html2canvas | Capturing webpage content |
+
+Tailwind utilities use the `tw:` prefix and are bundled into `tailwind.css`. Preflight is disabled because the content script runs on third-party webpages.
 
 ## 📁 Project Structure
 
@@ -45,8 +47,14 @@ ai_doodler/
 ├── content.js             # Drawing overlay and core interactions
 ├── popup.html             # Extension popup interface
 ├── popup.js               # Popup interactions
-├── styles.css             # UI and drawing styles
+├── options.html           # Gemini API key settings
+├── options.js             # API key storage controls
+├── tailwind.input.css     # Tailwind source imports
+├── tailwind.css           # Generated styles loaded by the extension
+├── package.json           # Tailwind development scripts
+├── package-lock.json      # Reproducible development dependencies
 ├── html2canvas.min.js     # Webpage capture library
+├── .gitignore             # Excludes installed npm packages
 │
 └── README.md
 ```
@@ -57,6 +65,7 @@ ai_doodler/
 
 - Google Chrome or a Chromium-based browser
 - Git
+- Node.js and npm (to build Tailwind styles)
 
 ### Installation
 
@@ -66,7 +75,14 @@ ai_doodler/
 git clone https://github.com/eyescratcher22/ai_doodler.git
 ```
 
-**2. Open Chrome extensions**
+**2. Install the styling tools and build the local stylesheet**
+
+```bash
+npm ci
+npm run build:css
+```
+
+**3. Open Chrome extensions**
 
 Navigate to:
 
@@ -74,17 +90,17 @@ Navigate to:
 chrome://extensions/
 ```
 
-**3. Enable Developer Mode**
+**4. Enable Developer Mode**
 
 Turn on Developer Mode in the top-right corner.
 
-**4. Load the extension**
+**5. Load the extension**
 
 - Click **Load unpacked**.
 - Select the cloned `ai_doodler` directory.
 - AI Doodler should now appear in your extensions list.
 
-**5. Start using it**
+**6. Start using it**
 
 Open a webpage, activate the extension, and start drawing and annotating directly on the page.
 

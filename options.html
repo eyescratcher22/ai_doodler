@@ -4,34 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Doodler Settings</title>
-  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="tailwind.css">
 </head>
-<body>
-  <main class="settings-card">
-    <header>
-      <p class="eyebrow">AI DOODLER</p>
-      <h1>Gemini connection</h1>
-      <p class="intro">Add your own Gemini API key to ask for an explanation of a sketch.</p>
+<body class="tw:m-0 tw:min-h-screen tw:bg-[#f5f2eb] tw:px-4 tw:py-12 tw:font-sans tw:text-[#302f29]">
+  <main class="tw:mx-auto tw:w-full tw:max-w-xl tw:rounded-2xl tw:border tw:border-stone-200 tw:bg-[#fffefa] tw:p-8 tw:shadow-xl">
+    <header class="tw:mb-7">
+      <p class="tw:mb-2 tw:text-[10px] tw:font-bold tw:tracking-[0.15em] tw:text-emerald-800">AI DOODLER</p>
+      <h1 class="tw:m-0 tw:text-2xl tw:font-semibold tw:tracking-tight">Gemini connection</h1>
+      <p class="tw:mt-2 tw:text-sm tw:leading-relaxed tw:text-stone-600">Add your own Gemini API key to ask for an explanation of a sketch.</p>
     </header>
 
-    <form id="keyForm">
-      <label for="apiKey">Gemini API key</label>
-      <div class="key-row">
-        <input id="apiKey" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key">
-        <button id="toggleVisibility" class="secondary-button" type="button">Show</button>
+    <form id="keyForm" class="tw:space-y-3">
+      <label class="tw:block tw:text-xs tw:font-semibold" for="apiKey">Gemini API key</label>
+      <div class="tw:flex tw:gap-2">
+        <input class="tw:min-w-0 tw:flex-1 tw:rounded-lg tw:border tw:border-stone-300 tw:bg-white tw:px-3 tw:py-2.5 tw:text-sm tw:placeholder:text-stone-400 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-amber-700" id="apiKey" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key">
+        <button id="toggleVisibility" class="tw:rounded-lg tw:border tw:border-stone-300 tw:bg-white tw:px-3 tw:text-xs tw:font-semibold tw:text-stone-700 tw:hover:bg-stone-100" type="button">Show</button>
       </div>
-      <div class="button-row">
-        <button class="save-button" type="submit">Save key</button>
-        <button id="removeKey" class="secondary-button" type="button">Remove key</button>
+      <div class="tw:flex tw:gap-2">
+        <button class="tw:rounded-lg tw:bg-emerald-900 tw:px-4 tw:py-2.5 tw:text-xs tw:font-semibold tw:text-white tw:hover:bg-emerald-950 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-amber-700" type="submit">Save key</button>
+        <button id="removeKey" class="tw:rounded-lg tw:border tw:border-stone-300 tw:bg-white tw:px-4 tw:py-2.5 tw:text-xs tw:font-semibold tw:text-stone-700 tw:hover:bg-stone-100" type="button">Remove key</button>
       </div>
     </form>
 
-    <p id="saveStatus" class="status" role="status" aria-live="polite"></p>
-    <aside class="privacy-note">
-      <strong>Personal development setup</strong>
-      <p>Your key is stored in this browser’s extension storage. The Explain Sketch action sends the doodle image to Google Gemini; it does not send webpage text. A key stored in a client extension can be extracted, so don’t distribute this setup with your own key. A shared release should use a backend proxy.</p>
+    <p id="saveStatus" class="tw:min-h-5 tw:my-3 tw:text-xs tw:text-emerald-900" role="status" aria-live="polite"></p>
+    <aside class="tw:rounded-xl tw:border tw:border-amber-200 tw:bg-amber-50 tw:p-4 tw:text-xs tw:leading-relaxed tw:text-stone-700">
+      <strong class="tw:font-semibold">Personal development setup</strong>
+      <p class="tw:mb-0 tw:mt-1">Your key is stored in this browser’s extension storage. Explain Sketch sends only the doodle image to Gemini. Don’t distribute this setup with your key; a shared release should use a backend proxy.</p>
     </aside>
-    <a class="docs-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Manage keys in Google AI Studio ↗</a>
+    <a class="tw:mt-5 tw:inline-block tw:text-xs tw:text-emerald-900 tw:no-underline tw:hover:underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Manage keys in Google AI Studio ↗</a>
   </main>
   <script src="options.js"></script>
 </body>

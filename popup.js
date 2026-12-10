@@ -1,5 +1,7 @@
 // Get the toggle button
 const toggleDoodleBtn = document.getElementById('toggleDoodle');
+const toggleLabel = document.getElementById('toggleLabel');
+const statusDot = document.getElementById('statusDot');
 
 document.getElementById('openSettings').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
@@ -40,19 +42,32 @@ function sendToggleMessage(tabId, retriedAfterInjection) {
 // Update button state based on whether doodle is active
 function updateButtonState() {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    if (!tabs[0]) {
+      setButtonState(false);
+      return;
+    }
     chrome.tabs.sendMessage(tabs[0].id, { action: 'checkDoodleMode' }, (response) => {
       if (chrome.runtime.lastError) {
-        toggleDoodleBtn.textContent = 'Enable Doodle Mode';
-        toggleDoodleBtn.classList.remove('active');
+        setButtonState(false);
       } else if (response && response.active) {
-        toggleDoodleBtn.textContent = 'Disable Doodle Mode';
-        toggleDoodleBtn.classList.add('active');
+        setButtonState(true);
       } else {
-        toggleDoodleBtn.textContent = 'Enable Doodle Mode';
-        toggleDoodleBtn.classList.remove('active');
+        setButtonState(false);
       }
     });
   });
+}
+
+function setButtonState(active) {
+  toggleLabel.textContent = active ? 'Finish drawing' : 'Start drawing';
+  toggleDoodleBtn.className = active
+    ? 'tw:flex tw:min-h-11 tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-xl tw:bg-stone-700 tw:px-4 tw:py-3 tw:text-sm tw:font-semibold tw:text-white tw:shadow-sm tw:transition tw:hover:bg-stone-800 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-amber-700'
+    : 'tw:flex tw:min-h-11 tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-xl tw:bg-emerald-900 tw:px-4 tw:py-3 tw:text-sm tw:font-semibold tw:text-white tw:shadow-sm tw:transition tw:hover:bg-emerald-950 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-amber-700';
+  statusDot.className = active
+    ? 'tw:size-2 tw:rounded-full tw:bg-emerald-600 tw:shadow-[0_0_0_3px_#e9eee5]'
+    : 'tw:size-2 tw:rounded-full tw:bg-stone-300';
+  statusDot.setAttribute('aria-label', active ? 'Drawing active' : 'Drawing inactive');
+  toggleDoodleBtn.setAttribute('aria-pressed', String(active));
 }
 
 // Check initial state when popup opens
