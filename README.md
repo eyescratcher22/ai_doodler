@@ -106,7 +106,16 @@ Planned improvements include:
 
 ## 🤖 AI Integration
 
-The current version does not yet include an LLM integration.
+The extension includes an experimental **Explain Sketch with Gemini** action. It sends a scaled PNG of the doodle canvas to Gemini and displays a concise interpretation. It does not send webpage text or other page content.
+
+### Configure Gemini for personal development
+
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Open the AI Doodler extension popup and choose **Gemini API key settings**.
+3. Paste and save your key, then reload the webpage and enable drawing mode.
+4. Draw a sketch and choose **Explain Sketch with Gemini**.
+
+This prototype stores the user-provided key in the local Chrome extension storage and sends requests from the Manifest V3 service worker. Do not commit or distribute your key. A shared release should use a backend proxy so the publisher's key is not shipped in client code.
 
 The planned AI functionality aims to let users interact with visual content through both drawing and natural language. The goal is to bridge the gap between freeform sketches and structured, editable visual representations.
 

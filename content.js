@@ -707,6 +707,117 @@ function captureWebsiteManual(width, height, scrollX, scrollY, statusDiv) {
   }
 }
 
+function exportDoodlesAsJson() {
+  if (!doodleCanvas) return;
+
+  try {
+    const exportData = {
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      pageUrl,
+      canvas: {
+        width: doodleCanvas.width,
+        height: doodleCanvas.height
+      },
+      image: {
+        mimeType: 'image/png',
+        dataUrl: doodleCanvas.toDataURL('image/png')
+      }
+    };
+
+    const jsonBlob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: 'application/json'
+    });
+    const downloadUrl = URL.createObjectURL(jsonBlob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = `ai-doodler-${Date.now()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  } catch (error) {
+    console.error('Error exporting doodles as JSON:', error);
+  }
+}
+
+function createSketchExplanationPanel() {
+  const panel = document.createElement('section');
+  panel.setAttribute('aria-live', 'polite');
+  panel.style.cssText = `
+    position: fixed;
+    left: 50%;
+    top: 20px;
+    transform: translateX(-50%);
+    z-index: 2147483001;
+    width: min(360px, calc(100vw - 32px));
+    max-height: 70vh;
+    overflow: auto;
+    padding: 18px;
+    border: 1px solid #e5dfd3;
+    border-radius: 14px;
+    background: #fffdf8;
+    color: #302f29;
+    box-shadow: 0 14px 42px rgba(36, 34, 28, .2);
+    font: 14px/1.55 'Segoe UI', Arial, sans-serif;
+  `;
+
+  const heading = document.createElement('div');
+  heading.textContent = 'Gemini sketch notes';
+  heading.style.cssText = 'font-size: 14px; font-weight: 650; margin: 0 28px 10px 0;';
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = '×';
+  closeButton.setAttribute('aria-label', 'Close sketch explanation');
+  closeButton.style.cssText = 'position:absolute; top:10px; right:12px; border:0; background:transparent; color:#777; font-size:22px; cursor:pointer;';
+  closeButton.addEventListener('click', () => panel.remove());
+
+  const body = document.createElement('div');
+  body.style.cssText = 'color:#625f55; white-space:pre-wrap; overflow-wrap:anywhere;';
+  body.textContent = 'Looking at your sketch…';
+
+  panel.append(heading, closeButton, body);
+  document.body.appendChild(panel);
+  return { panel, body };
+}
+
+function explainSketchWithGemini() {
+  if (!doodleCanvas) return;
+
+  const previousPanel = document.getElementById('doodle-ai-result');
+  if (previousPanel) previousPanel.remove();
+
+  const { panel, body } = createSketchExplanationPanel();
+  panel.id = 'doodle-ai-result';
+
+  try {
+    // Downscale large canvases before encoding so a long webpage doesn't create
+    // an unnecessarily large extension message or API request.
+    const maxDimension = 1600;
+    const scale = Math.min(1, maxDimension / Math.max(doodleCanvas.width, doodleCanvas.height));
+    const imageCanvas = document.createElement('canvas');
+    imageCanvas.width = Math.max(1, Math.round(doodleCanvas.width * scale));
+    imageCanvas.height = Math.max(1, Math.round(doodleCanvas.height * scale));
+    imageCanvas.getContext('2d').drawImage(doodleCanvas, 0, 0, imageCanvas.width, imageCanvas.height);
+
+    chrome.runtime.sendMessage({
+      type: 'EXPLAIN_DOODLE_SKETCH',
+      imageDataUrl: imageCanvas.toDataURL('image/png')
+    }, (response) => {
+      if (chrome.runtime.lastError) {
+        body.textContent = 'Could not reach the Gemini service. Reload the extension and try again.';
+        console.error('Gemini message failed:', chrome.runtime.lastError.message);
+      } else if (response && response.success) {
+        body.textContent = response.explanation;
+      } else {
+        body.textContent = response?.error || 'Gemini could not explain this sketch.';
+      }
+    });
+  } catch (error) {
+    body.textContent = 'Could not prepare the sketch image. Try drawing on a smaller page.';
+    console.error('Could not prepare sketch for Gemini:', error);
+  }
+}
+
 function createDoodleUI() {
   const ui = document.createElement('div');
   ui.id = 'doodle-ui';
@@ -861,6 +972,34 @@ function createDoodleUI() {
             Download Doodles
         </button>
 
+        <button id="doodle-export-json" style="
+          padding: 10px;
+          background: white;
+          color: #4285F4;
+          border: 1px solid #4285F4;
+          border-radius: 4px;
+          font-weight: 500;
+          cursor: pointer;
+          font-size: 13px;
+          transition: all 0.2s ease;
+        ">
+          Export JSON
+        </button>
+
+        <button id="doodle-explain-sketch" style="
+          padding: 10px;
+          background: #354c3b;
+          color: white;
+          border: 1px solid #354c3b;
+          border-radius: 4px;
+          font-weight: 500;
+          cursor: pointer;
+          font-size: 13px;
+          transition: all 0.2s ease;
+        ">
+          ✦ Explain Sketch with Gemini
+        </button>
+
         <button id="doodle-download-website" style="
           padding: 10px;
           background: #4285F4;
@@ -968,6 +1107,8 @@ function createDoodleUI() {
     }
   });
 
+  document.getElementById('doodle-export-json').addEventListener('click', exportDoodlesAsJson);
+  document.getElementById('doodle-explain-sketch').addEventListener('click', explainSketchWithGemini);
   document.getElementById('doodle-download-website').addEventListener('click', downloadWebsiteWithDoodles);
   document.getElementById('doodle-close').addEventListener('click', disableDoodle);
 

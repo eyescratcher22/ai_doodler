@@ -3,8 +3,12 @@
   "name": "Doodler Extension",
   "version": "1.0",
   "description": "Draw and doodle on any webpage",
-  "permissions": ["scripting", "activeTab"],
-  "host_permissions": ["<all_urls>"],
+  "permissions": ["scripting", "activeTab", "storage"],
+  "host_permissions": ["https://generativelanguage.googleapis.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
   "action": {
     "default_title": "Toggle Doodle Mode",
     "default_popup": "popup.html",
